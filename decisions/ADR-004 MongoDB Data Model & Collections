@@ -1,0 +1,539 @@
+ADR-004: MongoDB Data Model & Collections
+Plain Text
+ADR Number : ADR-004
+Title : MongoDB Data Model & Collections
+Status : APPROVED
+Version : 1.0
+Project : SWMS
+Objective
+
+Define the official MongoDB collections, relationships, naming conventions, indexes, audit requirements, and document structures for SWMS.
+
+Database Standards
+
+Database:
+
+Plain Text
+MongoDB
+
+ODM:
+
+Plain Text
+Mongoose
+
+Naming Convention:
+
+Plain Text
+camelCase -> Fields
+ 
+snake_case -> Collection Names
+
+Example:
+
+Plain Text
+employeeCode
+ 
+firstName
+ 
+createdAt
+
+Collections:
+
+Plain Text
+users
+roles
+employees
+departments
+designations
+tasks
+task_comments
+refresh_tokens
+audit_logs
+ 
+Common Audit Fields
+
+All collections must inherit:
+
+JSON
+{
+"createdAt": "Date",
+"updatedAt": "Date",
+"createdBy": "ObjectId",
+"updatedBy": "ObjectId"
+}
+
+Mongoose:
+
+JavaScript
+timestamps: true
+Collection: Roles
+
+Collection:
+
+Plain Text
+roles
+
+Purpose:
+
+Plain Text
+Role Definition and RBAC
+
+Schema:
+
+JSON
+{
+"_id": "ObjectId",
+"name": "ADMIN",
+"description": "System Administrator",
+"permissions": [
+"USER_VIEW",
+"USER_CREATE",
+"TASK_ASSIGN"
+],
+"isActive": true
+}
+
+Default Seed Data:
+
+Plain Text
+ADMIN
+MANAGER
+EMPLOYEE
+
+Index:
+
+Plain Text
+name (unique)
+Collection: Users
+
+Collection:
+
+Plain Text
+users
+
+Purpose:
+
+Plain Text
+Authentication and Authorization
+
+Schema:
+
+JSON
+{
+"_id": "ObjectId",
+"employeeId": "ObjectId",
+"email": "nitin@swms.com",
+"password": "bcryptHash",
+"roleId": "ObjectId",
+"isActive": true,
+"lastLogin": "Date"
+}
+
+Relationships:
+
+Plain Text
+Users
+→ Roles
+ 
+Users
+→ Employees
+
+Indexes:
+
+Plain Text
+email (unique)
+ 
+roleId
+Collection: Employees
+
+Collection:
+
+Plain Text
+employees
+
+Purpose:
+
+Plain Text
+Employee Master Data
+
+Schema:
+
+JSON
+{
+"_id": "ObjectId",
+"employeeCode": "EMP001",
+"firstName": "Nitin",
+"lastName": "Kumar",
+"email": "nitin@swms.com",
+"phone": "9999999999",
+"gender": "MALE",
+"dateOfBirth": "Date",
+"joiningDate": "Date",
+"departmentId": "ObjectId",
+"designationId": "ObjectId",
+"managerId": "ObjectId",
+"photoUrl": "",
+"status": "ACTIVE"
+}
+
+Relationships:
+
+Plain Text
+Employees
+→ Departments
+ 
+Employees
+→ Designations
+ 
+Employees
+→ Manager(Employee)
+
+Indexes:
+
+Plain Text
+employeeCode (unique)
+ 
+email
+ 
+departmentId
+ 
+managerId
+Collection: Departments
+
+Collection:
+
+Plain Text
+departments
+
+Purpose:
+
+Plain Text
+Master Data
+
+Schema:
+
+JSON
+{
+"_id": "ObjectId",
+"departmentCode": "ENG",
+"departmentName": "Engineering",
+"isActive": true
+}
+
+Indexes:
+
+Plain Text
+departmentCode (unique)
+Collection: Designations
+
+Collection:
+
+Plain Text
+designations
+ 
+
+Purpose:
+
+Plain Text
+Master Data
+ 
+
+Schema:
+
+JSON
+{
+"_id": "ObjectId",
+"designationName": "Senior Consultant",
+"isActive": true
+}
+
+Index:
+
+Plain Text
+designationName
+Collection: Tasks
+
+Collection:
+
+Plain Text
+tasks
+
+Purpose:
+
+Plain Text
+Task Management
+
+Schema:
+
+JSON
+{
+"_id": "ObjectId",
+"taskCode": "TASK001",
+"title": "Angular Upgrade",
+"description": "Upgrade Angular",
+"assignedTo": "ObjectId",
+"assignedBy": "ObjectId",
+"priority": "HIGH",
+"status": "IN_PROGRESS",
+"dueDate": "Date"
+}
+
+Enums:
+
+Priority
+
+Plain Text
+LOW
+MEDIUM
+HIGH
+CRITICAL
+
+Status
+
+Plain Text
+NEW
+IN_PROGRESS
+BLOCKED
+COMPLETED
+
+Indexes:
+
+Plain Text
+taskCode (unique)
+ 
+assignedTo
+ 
+status
+ 
+priority
+Collection: Task Comments
+
+Collection:
+
+Plain Text
+task_comments
+ 
+
+Purpose:
+
+Plain Text
+Task Discussion
+
+Schema:
+
+JSON
+{
+"_id": "ObjectId",
+"taskId": "ObjectId",
+"comment": "Started development",
+"commentBy": "ObjectId"
+}
+
+Relationships:
+
+Plain Text
+Task Comment
+→ Task
+ 
+Task Comment
+→ Employee
+
+Indexes:
+
+Plain Text
+taskId
+Collection: Refresh Tokens
+
+Collection:
+
+Plain Text
+refresh_tokens
+
+Purpose:
+
+Plain Text
+JWT Refresh Token Management
+
+Schema:
+
+JSON
+{
+"_id": "ObjectId",
+"userId": "ObjectId",
+"token": "encryptedToken",
+"expiresAt": "Date",
+"isRevoked": false
+}
+
+Indexes:
+
+Plain Text
+userId
+ 
+expiresAt
+
+Cleanup Job:
+
+Plain Text
+Delete Expired Tokens Daily
+Collection: Audit Logs
+
+Collection:
+
+Plain Text
+audit_logs
+ 
+
+Purpose:
+
+Plain Text
+Track Important Actions
+
+Schema:
+
+JSON
+{
+"_id": "ObjectId",
+"userId": "ObjectId",
+"module": "TASKS",
+"action": "CREATE",
+"entityId": "ObjectId",
+"oldValue": {},
+"newValue": {},
+"ipAddress": "",
+"userAgent": ""
+}
+
+Modules:
+
+Plain Text
+AUTH
+USERS
+EMPLOYEES
+TASKS
+PROFILE
+
+Actions:
+
+Plain Text
+LOGIN
+LOGOUT
+ 
+CREATE
+ 
+UPDATE
+ 
+DELETE
+ 
+VIEW
+ 
+EXPORT
+
+Indexes:
+
+Plain Text
+userId
+ 
+module
+ 
+createdAt
+Relationships Diagram
+Plain Text
+ROLES
+│
+└── USERS
+│
+└── EMPLOYEES
+│
+├── TASKS
+│
+└── TASK_COMMENTS
+ 
+USERS
+└── REFRESH_TOKENS
+ 
+USERS
+└── AUDIT_LOGS
+ 
+DEPARTMENTS
+└── EMPLOYEES
+ 
+DESIGNATIONS
+└── EMPLOYEES
+Seeding Strategy
+
+Application startup will seed:
+
+Plain Text
+Roles
+ 
+ADMIN
+MANAGER
+EMPLOYEE
+
+Future:
+
+Plain Text
+Departments
+ 
+Designations
+
+Seed only if data doesn't exist.
+
+Soft Delete Strategy
+
+Phase-1
+
+Use:
+
+Plain Text
+isActive
+
+Instead of:
+
+Plain Text
+Physical Delete
+
+Example:
+
+JSON
+{
+"isActive": false
+}
+
+Applies To:
+
+Plain Text
+Users
+ 
+Employees
+ 
+Departments
+ 
+Designations
+Final Approved Collections
+Plain Text
+roles
+users
+employees
+departments
+designations
+tasks
+task_comments
+refresh_tokens
+audit_logs
+Final Decision
+Plain Text
+MongoDB Data Model Approved
+ 
+9 Collections
+ 
+Reference-Based Relationships
+ 
+Audit Fields Standardized
+ 
+Index Strategy Defined
+ 
+Soft Delete Strategy Defined
+ 
+Seeding Strategy Defined
